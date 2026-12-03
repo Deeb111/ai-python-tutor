@@ -1,0 +1,92 @@
+import tiktoken
+from openai import OpenAI
+
+from prompts import BASE_PROMPT, MODE_PROMPTS
+
+MODEL = "gpt-4o-mini"
+INPUT_PRICE = 0.15 / 1_000_000
+OUTPUT_PRICE = 0.60 / 1_000_000
+
+client = OpenAI()
+encoder = tiktoken.encoding_for_model(MODEL)
+
+def pick_mode(text, last_mode):
+    text = text.lower()
+    if "\n" in text and (last_mode == "exercise" or last_mode == "explain"):
+        return "feedback"
+    elif "\n" in text:
+        return "debug"
+    elif "answer" in text or "check" in text:
+        return "feedback"
+    elif "error" in text or "my code" in text or "fix" in text or "def " in text:
+        return "debug"
+    elif "exercise" in text or "problem" in text or "practice" in text:
+        return "exercise"
+    elif "example" in text or "show" in text:
+        return "example"
+    else:
+        return "explain"
+
+def show_tokens(text):
+    tokens = encoder.encode(text)
+    print("Number of tokens:", len(tokens))
+    print("Token IDs:", tokens)
+    for token in tokens:
+        print("  ", token, "->", repr(encoder.decode([token])))
+
+def get_input():
+    text = input("\nYou: ")
+    if text != "paste":
+        return text
+    print("Paste your code. Type END on a new line when done.")
+    lines = []
+    line = input()
+    while line != "END":
+        lines.append(line)
+        line = input()
+    return "\n".join(lines)
+
+history = []
+total_cost = 0
+mode = "explain"
+
+print("AI Python Tutor")
+print("Commands: paste, tokens <text>, cost, quit")
+
+while True:
+    user_text = get_input()
+
+    if user_text == "quit":
+        print("Goodbye!")
+        break
+
+    if user_text == "cost":
+        print(f"Total cost so far: ${total_cost:.6f}")
+        continue
+
+    if user_text.startswith("tokens "):
+        show_tokens(user_text[7:])
+        continue
+
+    mode = pick_mode(user_text, mode)
+    system_message = BASE_PROMPT + "\n\n" + MODE_PROMPTS[mode]
+
+    messages = [{"role": "system", "content": system_message}]
+    messages = messages + history
+    messages.append({"role": "user", "content": user_text})
+
+    response = client.chat.completions.create(model=MODEL, messages=messages)
+    reply = response.choices[0].message.content
+
+    input_tokens = response.usage.prompt_tokens
+    output_tokens = response.usage.completion_tokens
+    cost = input_tokens * INPUT_PRICE + output_tokens * OUTPUT_PRICE
+    total_cost = total_cost + cost
+
+    print(f"\n[Mode: {mode}]")
+    print("Tutor:", reply)
+    print(f"[Tokens in: {input_tokens}, out: {output_tokens}, cost: ${cost:.6f}]")
+
+    history.append({"role": "user", "content": user_text})
+    history.append({"role": "assistant", "content": reply})
+    history = history[-10:]
