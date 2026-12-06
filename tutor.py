@@ -51,7 +51,7 @@ total_cost = 0
 mode = "explain"
 
 print("AI Python Tutor")
-print("Commands: paste, tokens <text>, cost, quit")
+print("Type help to see the list of all valid commands.")
 
 while True:
     user_text = get_input()
@@ -59,6 +59,14 @@ while True:
     if user_text == "quit":
         print("Goodbye!")
         break
+
+    if user_text == "help":
+        print("paste            enter several lines of code, then type END")
+        print("tokens <text>    see how text is split into tokens")
+        print("cost             see the total cost so far")
+        print("help             show this list for command help")
+        print("quit             exit the tutor")
+        continue
 
     if user_text == "cost":
         print(f"Total cost so far: ${total_cost:.6f}")
