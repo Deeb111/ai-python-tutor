@@ -16,10 +16,19 @@ def set_up_tutor_state():
         "chat_log": [],
         "remembered_messages": [],
         "last_mode": "start",
+        "total_input_tokens": 0,
+        "total_output_tokens": 0,
+        "total_cost": 0.0,
     }
     for state_name, starting_value in defaults.items():
         if state_name not in st.session_state:
             st.session_state[state_name] = starting_value
+
+
+def clear_conversation():
+    st.session_state.chat_log = []
+    st.session_state.remembered_messages = []
+    st.session_state.last_mode = "start"
 
 
 def show_student_message(student_text):
@@ -30,9 +39,37 @@ def show_student_message(student_text):
         st.markdown(student_text)
 
 
+def stream_tutor_reply(openai_client, tutor_messages, reply_usage):
+    response_stream = openai_client.chat.completions.create(
+        model=MODEL,
+        messages=tutor_messages,
+        stream=True,
+        stream_options={"include_usage": True},
+    )
+    for response_chunk in response_stream:
+        # the last chunk has the token counts and no text
+        if response_chunk.usage:
+            reply_usage["input_tokens"] = response_chunk.usage.prompt_tokens
+            reply_usage["output_tokens"] = response_chunk.usage.completion_tokens
+        if response_chunk.choices and response_chunk.choices[0].delta.content:
+            yield response_chunk.choices[0].delta.content
+
+
 def describe_usage(input_tokens, output_tokens):
     reply_cost = input_tokens * INPUT_PRICE + output_tokens * OUTPUT_PRICE
     return reply_cost, f"Tokens in: {input_tokens}, out: {output_tokens}, cost: ${reply_cost:.6f}"
+
+
+def render_sidebar():
+    with st.sidebar:
+        if st.button("Clear chat"):
+            clear_conversation()
+            st.rerun()
+
+        st.subheader("Cost so far")
+        st.caption(f"Input tokens: {st.session_state.total_input_tokens}")
+        st.caption(f"Output tokens: {st.session_state.total_output_tokens}")
+        st.caption(f"Total cost: ${st.session_state.total_cost:.6f}")
 
 
 def make_openai_client():
@@ -55,18 +92,19 @@ def answer_student(openai_client, student_text):
 
     with st.chat_message("assistant"):
         st.caption(f"Mode: {tutor_mode}")
+        reply_usage = {"input_tokens": 0, "output_tokens": 0}
         try:
-            with st.spinner("Thinking..."):
-                response = openai_client.chat.completions.create(model=MODEL, messages=tutor_messages)
+            reply_text = st.write_stream(stream_tutor_reply(openai_client, tutor_messages, reply_usage))
         except OpenAIError as api_error:
             st.error(f"Sorry, something went wrong talking to the AI: {api_error}")
             return
-        reply_text = response.choices[0].message.content
-        _, usage_text = describe_usage(response.usage.prompt_tokens, response.usage.completion_tokens)
-        st.markdown(reply_text)
-        st.caption(usage_text)
 
+    reply_cost, usage_text = describe_usage(reply_usage["input_tokens"], reply_usage["output_tokens"])
+    st.session_state.total_input_tokens += reply_usage["input_tokens"]
+    st.session_state.total_output_tokens += reply_usage["output_tokens"]
+    st.session_state.total_cost += reply_cost
     st.session_state.last_mode = tutor_mode
+
     st.session_state.chat_log.append(
         {"role": "assistant", "content": reply_text, "mode": tutor_mode, "usage_text": usage_text}
     )
@@ -75,6 +113,8 @@ def answer_student(openai_client, student_text):
         {"role": "assistant", "content": reply_text},
     ]
     st.session_state.remembered_messages = st.session_state.remembered_messages[-REMEMBERED_MESSAGE_COUNT:]
+    # rerun so the sidebar totals catch up
+    st.rerun()
 
 
 def show_chat_log():
@@ -91,6 +131,7 @@ def show_chat_log():
 def main():
     st.set_page_config(page_title="AI Python Tutor", page_icon="🐍")
     set_up_tutor_state()
+    render_sidebar()
 
     st.title("AI Python Tutor")
     st.caption(
