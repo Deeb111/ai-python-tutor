@@ -1,2 +1,2 @@
-openai
-tiktoken
+openai==3.63.0
+tiktoken==0.14.0
