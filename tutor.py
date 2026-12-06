@@ -71,7 +71,7 @@ while True:
 
     if user_text == "clear":
         history = []
-        mode = "explain"
+        mode = "start"
         print("Conversation cleared. Starting fresh!")
         continue
 
