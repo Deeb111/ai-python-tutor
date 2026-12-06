@@ -94,7 +94,11 @@ while True:
     messages = messages + history
     messages.append({"role": "user", "content": user_text})
 
-    response = client.chat.completions.create(model=MODEL, messages=messages)
+    try:
+        response = client.chat.completions.create(model=MODEL, messages=messages)
+    except Exception as error:
+        print("Sorry, something went wrong talking to the AI", error)
+        continue
     reply = response.choices[0].message.content
 
     input_tokens = response.usage.prompt_tokens
