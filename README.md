@@ -22,6 +22,30 @@ Other commands:
 
 The tutor remembers the last 10 messages (5 questions and 5 replies), and shows the tokens and cost of every reply.
 
+## Example
+
+A real session with the tutor (Error Debugger):
+
+```
+You: paste
+Paste your code. Type END on a new line when done.
+for i in range(5)
+    print(i)
+END
+
+[Mode: debug]
+Tutor: What Went Wrong:
+The problem is with the line that starts your loop. It is missing a colon at the end. It should look like this: `for i in range(5):`
+
+Fixed Code:
+for i in range(5):
+    print(i)
+
+Tip:
+Always remember to add a colon `:` at the end of your `for` loops and other control statements like `if`. This tells Python that the following indented lines belong to that block.
+[Tokens in: 140, out: 102, cost: $0.000082]
+```
+
 ## Files
 
 - `tutor.py`: the chat loop, mode picking, tokens and cost
@@ -38,6 +62,13 @@ Set your API key (Windows):
 ```
 set OPENAI_API_KEY=your-key-here
 ```
+
+PowerShell:
+
+```
+$env:OPENAI_API_KEY="your-key-here"
+```
+
 
 Mac:
 
