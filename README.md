@@ -50,6 +50,7 @@ Always remember to add a colon `:` at the end of your `for` loops and other cont
 
 - `tutor.py`: the chat loop, mode picking, tokens and cost
 - `prompts.py`: the instructions sent to the AI for each mode
+- `app.py`: the web version built with Streamlit
 
 ## Setup
 
@@ -81,6 +82,14 @@ Run it:
 ```bash
 python tutor.py
 ```
+
+Or run the web version:
+
+```bash
+streamlit run app.py
+```
+
+It opens in your browser. Paste code straight into the chat box and use Shift+Enter for new lines. If you didn't set the key in your terminal you can paste it in the sidebar. The sidebar also shows the cost so far and a token viewer.
 
 ## Troubleshooting
 
