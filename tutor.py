@@ -16,7 +16,7 @@ def pick_mode(text, last_mode):
         return "feedback"
     elif "\n" in text:
         return "debug"
-    elif "answer" in text or "check" in text:
+    elif "answer" in text or "check my" in text or "check this" in text:
         return "feedback"
     elif "error" in text or "my code" in text or "fix" in text or "def " in text or "crash" in text:
         return "debug"
@@ -51,7 +51,7 @@ total_cost = 0
 mode = "explain"
 
 print("AI Python Tutor")
-print("Commands: paste, tokens <text>, cost, quit")
+print("Type help to see the list of all valid commands.")
 
 while True:
     user_text = get_input()
@@ -59,6 +59,21 @@ while True:
     if user_text == "quit":
         print("Goodbye!")
         break
+
+    if user_text == "help":
+        print("paste            enter several lines of code, then type END")
+        print("tokens <text>    see how text is split into tokens")
+        print("cost             see the total cost so far")
+        print("clear            forget the conversation and start fresh")
+        print("help             show this list for command help")
+        print("quit             exit the tutor")
+        continue
+
+    if user_text == "clear":
+        history = []
+        mode = "explain"
+        print("Conversation cleared. Starting fresh!")
+        continue
 
     if user_text == "cost":
         print(f"Total cost so far: ${total_cost:.6f}")
