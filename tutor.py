@@ -18,11 +18,11 @@ def pick_mode(text, last_mode):
         return "debug"
     elif "answer" in text or "check" in text:
         return "feedback"
-    elif "error" in text or "my code" in text or "fix" in text or "def " in text:
+    elif "error" in text or "my code" in text or "fix" in text or "def " in text or "crash" in text:
         return "debug"
-    elif "exercise" in text or "problem" in text or "practice" in text:
+    elif "exercise" in text or "problem" in text or "practice" in text or "quiz" in text:
         return "exercise"
-    elif "example" in text or "show" in text:
+    elif "example" in text or "show" in text or "demonstrate" in text:
         return "example"
     else:
         return "explain"
