@@ -1,3 +1,4 @@
 tutor_log.txt
 __pycache__/
 .env
+.venv/
