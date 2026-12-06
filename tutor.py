@@ -64,8 +64,15 @@ while True:
         print("paste            enter several lines of code, then type END")
         print("tokens <text>    see how text is split into tokens")
         print("cost             see the total cost so far")
+        print("clear            forget the conversation and start fresh")
         print("help             show this list for command help")
         print("quit             exit the tutor")
+        continue
+
+    if user_text == "clear":
+        history = []
+        mode = "explain"
+        print("Conversation cleared. Starting fresh!")
         continue
 
     if user_text == "cost":
