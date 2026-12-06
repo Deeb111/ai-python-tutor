@@ -44,11 +44,11 @@ def get_input():
     while line != "END":
         lines.append(line)
         line = input()
-    return "\n".join(lines)
+    return "\n".join(lines)+ "\n"
 
 history = []
 total_cost = 0
-mode = "explain"
+mode = "start"
 
 print("AI Python Tutor")
 print("Commands: paste, tokens <text>, cost, quit")
