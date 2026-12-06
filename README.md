@@ -15,7 +15,9 @@ A simple command-line AI tutor for beginner Python students, built with the Open
 Other commands:
 - `paste`: type or paste several lines of code, then type `END` on its own line when done
 - `tokens <text>`: shows how text is split into tokens
-- `cost`: shows the total cost so far
+- `cost`: shows the total tokens and cost so far
+- `clear`: forgets the conversation and starts fresh
+- `help`: shows all commands in a list
 - `quit`: exits
 
 The tutor remembers the last 10 messages (5 questions and 5 replies), and shows the tokens and cost of every reply.
@@ -79,6 +81,15 @@ Run it:
 ```bash
 python tutor.py
 ```
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `No module named openai` | Run `pip install -r requirements.txt` |
+| `api_key must be set` | Set your key with the `set` or `export` command, again in each new terminal |
+| `You have no credits remaining` | Add credit at platform.openai.com under Billing |
+| Wrong mode picked | Use clearer words like "explain", "example", "exercise" or "fix", or type `paste` for code |
 
 ## Pricing used
 

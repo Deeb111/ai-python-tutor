@@ -48,6 +48,8 @@ def get_input():
 
 history = []
 total_cost = 0
+total_input_tokens = 0
+total_output_tokens = 0
 mode = "start"
 
 print("AI Python Tutor")
@@ -76,6 +78,8 @@ while True:
         continue
 
     if user_text == "cost":
+        print(f"Total input tokens: {total_input_tokens}")
+        print(f"Total output tokens: {total_output_tokens}")
         print(f"Total cost so far: ${total_cost:.6f}")
         continue
 
@@ -90,13 +94,19 @@ while True:
     messages = messages + history
     messages.append({"role": "user", "content": user_text})
 
-    response = client.chat.completions.create(model=MODEL, messages=messages)
+    try:
+        response = client.chat.completions.create(model=MODEL, messages=messages)
+    except Exception as error:
+        print("Sorry, something went wrong talking to the AI", error)
+        continue
     reply = response.choices[0].message.content
 
     input_tokens = response.usage.prompt_tokens
     output_tokens = response.usage.completion_tokens
     cost = input_tokens * INPUT_PRICE + output_tokens * OUTPUT_PRICE
     total_cost = total_cost + cost
+    total_input_tokens = total_input_tokens + input_tokens
+    total_output_tokens = total_output_tokens + output_tokens
 
     print(f"\n[Mode: {mode}]")
     print("Tutor:", reply)
