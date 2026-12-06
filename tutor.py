@@ -16,7 +16,7 @@ def pick_mode(text, last_mode):
         return "feedback"
     elif "\n" in text:
         return "debug"
-    elif "answer" in text or "check" in text:
+    elif "answer" in text or "check my" in text or "check this" in text:
         return "feedback"
     elif "error" in text or "my code" in text or "fix" in text or "def " in text or "crash" in text:
         return "debug"
