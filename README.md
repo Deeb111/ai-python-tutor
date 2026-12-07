@@ -1,6 +1,7 @@
 # AI Python Tutor
 
 A simple command-line AI tutor for beginner Python students, built with the OpenAI API (`gpt-4o-mini`).
+It has a terminal version and a Streamlit web version.
 
 ## Features
 
@@ -86,7 +87,7 @@ python tutor.py
 Or run the web version:
 
 ```bash
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
 It opens in your browser. Paste code straight into the chat box and use Shift+Enter for new lines. If you didn't set the key in your terminal you can paste it in the sidebar. The sidebar also shows the cost so far and a token viewer.
